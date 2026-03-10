@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: settings
+    // Document ID: picsart
+    // Fields:
+    //   - picsartApiKey: string (required)
+    //   - updatedAt: timestamp (optional)
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "tangailcomputer4@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidConfig(data) {
+      return data.keys().hasAll(['picsartApiKey']) &&
+             data.picsartApiKey is string &&
+             data.picsartApiKey.size() > 0 &&
+             data.picsartApiKey.size() < 200;
+    }
+
+    match /settings/picsart {
+      // Allow anyone to read (so the app can check if it's set), 
+      // but only the admin can update it.
+      // Actually, for a personal app, we can just check admin status.
+      allow read: if true; 
+      allow write: if isAdmin() && isValidConfig(request.resource.data);
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

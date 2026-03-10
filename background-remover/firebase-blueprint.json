@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "Config": {
+      "title": "Configuration",
+      "description": "App settings and API keys",
+      "type": "object",
+      "properties": {
+        "picsartApiKey": {
+          "type": "string",
+          "description": "The Picsart API key"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["picsartApiKey"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": "Config",
+      "description": "Global or user-specific settings"
+    }
+  }
+}
